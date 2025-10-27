@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Pumpkin Clicker Challenge 👻</title>
+    <style>
+        /* General Styles - SPOOKY */
+        body {
+            font-family: 'Creepster', cursive, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            /* Dark, haunted forest background */
+            background-color: #0c000c; 
+            color: #f7f7f7;
+            padding: 20px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* Import a spooky font from Google Fonts */
+            /* Add this line if you are running in an environment that allows external resources */
+            /* @import url('https://fonts.googleapis.com/css2?family=Creepster&display=swap'); */ 
+        }
+        #game-container {
+            max-width: 750px;
+            margin: 20px auto;
+            padding: 30px;
+            /* Eerie purple border */
+            border: 3px solid #5a189a; 
+            border-radius: 15px;
+            /* Deep, dark inner color */
+            background-color: #1a082a; 
+            /* Spooky box shadow */
+            box-shadow: 0 10px 30px rgba(255, 0, 200, 0.4); 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            /* Slimy green title */
+            color: #00ff7f; 
+            margin-bottom: 5px;
+            font-size: 2.8em;
+            text-shadow: 2px 2px 5px #ff6600; /* Orange glow */
+        }
+        h2 {
+            font-family: 'Creepster', cursive, sans-serif;
+        }
+        p {
+            font-size: 1.1em;
+            color: #c7c7c7;
+        }
+
+        /* Stats Section */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-bottom: 30px;
+            padding: 10px 0;
+            /* Blood-red divider */
+            border-bottom: 2px solid #8b0000; 
+        }
+        .stat-item {
+            text-align: center;
+            padding: 0 15px;
+        }
+        #score {
+            font-size: 4em;
+            font-weight: 900;
+            /* Jack-o'-lantern orange score */
+            color: #ff9900; 
+            display: block;
+            line-height: 1.1;
+            transition: color 0.1s;
+            text-shadow: 0 0 10px rgba(255, 153, 0, 0.7);
+        }
+        #cpc-display, #sps-display, #prestige-multiplier-display {
+            font-weight: bold;
+            /* Ghostly blue stats */
+            color: #8c9eff; 
+            font-size: 1.6em;
+        }
+        
+        /* Click Button - THE PUMPKIN */
+        #click-button {
+            /* Frightening purple button */
+            background-color: #5a189a; 
+            color: #ff9900; /* Orange text */
+            padding: 45px; /* Slightly larger */
+            margin-top: 10px;
+            border: 5px dashed #ff9900; /* Dashed orange border */
+            border-radius: 50%;
+            font-size: 2.5em;
+            cursor: pointer;
+            transition: background-color 0.1s ease, transform 0.1s ease, box-shadow 0.2s;
+            /* Eerie glow */
+            box-shadow: 0 0 35px rgba(255, 0, 200, 0.8); 
+            font-family: 'Creepster', cursive, sans-serif;
+        }
+        #click-button:active {
+            background-color: #4a148c;
+            transform: scale(0.92) rotate(-5deg); /* A little shake */
+            box-shadow: 0 0 15px rgba(255, 0, 200, 0.7);
+        }
+
+        /* Upgrade Section */
+        #upgrade-section {
+            width: 100%;
+            padding: 20px 0;
+            margin-top: 30px;
+            /* Blood-red divider */
+            border-top: 2px solid #8b0000; 
+            text-align: left;
+        }
+        #upgrade-section h2 {
+            color: #fff;
+            margin-bottom: 15px;
+            /* Green slime bottom border */
+            border-bottom: 2px solid #00ff7f; 
+            padding-bottom: 5px;
+        }
+        .upgrade-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            margin-bottom: 10px;
+            border-bottom: 1px dotted #333;
+            transition: background-color 0.2s;
+        }
+        .upgrade-item:hover {
+            /* Hovering over a dark tombstone */
+            background-color: #2b1140; 
+            border-radius: 5px;
+            padding-left: 5px;
+        }
+        .upgrade-name {
+            font-weight: bold;
+            /* Halloween orange upgrade name */
+            color: #ff9900; 
+            font-size: 1.2em;
+        }
+        .cost-display {
+            font-weight: bold;
+            /* Ghostly blue cost */
+            color: #8c9eff; 
+            margin-right: 15px;
+            font-size: 1.1em;
+            min-width: 100px;
+            text-align: right;
+        }
+        .cost-display span {
+            color: #f0f0f0;
+        }
+        .buy-button {
+            /* Sinister magenta buy button */
+            background-color: #d6336c; 
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            min-width: 90px;
+            font-weight: bold;
+        }
+        .buy-button:hover:not(:disabled) {
+            background-color: #a42654;
+            transform: translateY(-2px);
+        }
+        .buy-button:disabled {
+            background-color: #3b2b4f;
+            color: #7a7a7a;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Score Feedback - Blood Splatter */
+        .score-feedback {
+            position: absolute;
+            /* Fiery red for the score increase */
+            color: #ff4500; 
+            font-size: 2em;
+            font-weight: 900;
+            text-shadow: 0 0 10px rgba(255, 69, 0, 0.9);
+            pointer-events: none;
+            animation: floatUp 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+            white-space: nowrap;
+            z-index: 100;
+        }
+
+        /* Prestige System */
+        #prestige-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            /* Eerie purple dash */
+            border-top: 1px dashed #5a189a; 
+            width: 100%;
+            text-align: center;
+        }
+        #prestige-button {
+            /* Toxic green prestige button */
+            background-color: #00ff7f; 
+            color: #1a082a; /* Dark text */
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2em;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s, transform 0.1s;
+            font-family: 'Creepster', cursive, sans-serif;
+        }
+        #prestige-button:hover:not(:disabled) {
+            background-color: #00b35b;
+            transform: scale(1.05);
+        }
+        #prestige-button:disabled {
+            background-color: #4a4190;
+            color: #a4a4a4;
+        }
+
+        /* Achievements */
+        #achievements-section {
+            width: 100%;
+            padding: 20px 0;
+            margin-top: 30px;
+            /* Blood-red divider */
+            border-top: 2px solid #8b0000; 
+            text-align: left;
+        }
+        #achievements-section h2 {
+            color: #fff;
+            margin-bottom: 15px;
+            /* Sinister magenta bottom border */
+            border-bottom: 2px solid #d6336c; 
+            padding-bottom: 5px;
+        }
+        .achievement-item {
+            padding: 8px 0;
+            font-style: italic;
+            color: #7a7a7a; /* Grayed out locked */
+            border-bottom: 1px dotted #333;
+        }
+        .achievement-unlocked {
+            font-style: normal;
+            /* Bright orange unlocked */
+            color: #ff9900; 
+            font-weight: bold;
+        }
+    </style>
+
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+</head>
+<body onload="loadGame()">
+
+<div id="game-container">
+    <h1>The Pumpkin Clicker Challenge 👻</h1>
+    <p>Click the glowing pumpkin to collect **Soul Shards**!</p>
+    
+    <div class="stats">
+        <div class="stat-item">
+            <p>Soul Shards</p>
+            <span id="score">0</span>
+        </div>
+        <div class="stat-item">
+            <p>Smashes Per Click (SPC)</p>
+            <span id="cpc-display">1</span>
+        </div>
+        <div class="stat-item">
+            <p>Shards Per Second (SPS)</p>
+            <span id="sps-display">0</span>
+        </div>
+        <div class="stat-item">
+            <p>Netherworld Multiplier (x)</p>
+            <span id="prestige-multiplier-display">1</span>
+        </div>
+    </div>
+    
+    <button id="click-button">Smash the Pumpkin! 🎃</button>
+
+    <div id="upgrade-section">
+        <h2>Spells & Minions</h2>
+        
+        </div>
+    
+    <div id="prestige-section">
+        <p>Enter the Netherworld for a **permanent** Soul Shard Multiplier! Requires <span id="prestige-req">1,000,000</span> Soul Shards.</p>
+        <p>Current Multiplier: <span id="prestige-calc-display">x1</span></p>
+        <button id="prestige-button" disabled onclick="prestige()">Enter Netherworld (Reset for Power)</button>
+    </div>
+
+    <div id="achievements-section">
+        <h2>Haunted Milestones 💀</h2>
+        <div id="achievements-list">
+            </div>
+    </div>
+</div>
+
+<script>
+    // --- Game Variables ---
+    let game = {
+        score: 0,
+        clicksPerClick: 1,
+        scorePerSecond: 0,
+        lifetimeScore: 0,
+        totalClicks: 0,
+        prestigePoints: 0,
+        prestigeMultiplier: 1,
+        sixtySevenMilestones: []
+    };
+
+    // --- Upgrade Definitions (Halloween Themed) ---
+    const upgrades = [
+        { 
+            id: 'cpc', 
+            name: 'Witch Finger 👆', 
+            desc: 'A permanent spell to double your base SPC.', 
+            baseCost: 10, 
+            costMultiplier: 5, 
+            count: 0, 
+            effect: () => { game.clicksPerClick *= 2; },
+            type: 'click'
+        },
+        { 
+            id: 'sps1', 
+            name: 'Zombie Hand 🧟', 
+            desc: 'A slow hand that collects 1 SPS.', 
+            baseCost: 100, 
+            costMultiplier: 1.2, 
+            count: 0, 
+            baseIncome: 1,
+            type: 'auto'
+        },
+        { 
+            id: 'sps2', 
+            name: 'Ghostly Haunter 👻', 
+            desc: 'A swift ghost that collects 10 SPS.', 
+            baseCost: 5000, 
+            costMultiplier: 1.5, 
+            count: 0, 
+            baseIncome: 10,
+            type: 'auto'
+        },
+        // Add more upgrades here as the game expands
+    ];
+
+    // --- Achievement Definitions (Halloween Themed) ---
+    const achievements = [
+        { id: 'click_100', name: 'Apprentice Masher', desc: 'Smash the Pumpkin 100 times.', check: () => game.totalClicks >= 100, unlocked: false },
+        { id: 'score_1k', name: 'Bag of Treats', desc: 'Reach 1,000 Total Soul Shards.', check: () => game.lifetimeScore >= 1000, unlocked: false },
+        { id: 'sps_10', name: 'Minion Master', desc: 'Reach 10 SPS.', check: () => game.scorePerSecond >= 10, unlocked: false },
+        { id: 'prestige_1', name: 'Netherworld Traveler', desc: 'Enter the Netherworld for the first time.', check: () => game.prestigePoints >= 1, unlocked: false },
+    ];
+    
+    // Milestones for the 67-achievements (no change)
+    const sixtySevenGoals = [67, 670, 6700, 67000, 670000, 6700000, 67000000];
+
+    // --- DOM Elements (No change needed, IDs remain the same) ---
+    const scoreDisplay = document.getElementById('score');
+    const cpcDisplay = document.getElementById('cpc-display');
+    const spsDisplay = document.getElementById('sps-display');
+    const prestigeMultiplierDisplay = document.getElementById('prestige-multiplier-display');
+    const clickButton = document.getElementById('click-button');
+    const upgradeSection = document.getElementById('upgrade-section');
+    const prestigeButton = document.getElementById('prestige-button');
+    const prestigeCalcDisplay = document.getElementById('prestige-calc-display');
+    const achievementsList = document.getElementById('achievements-list');
+
+    // --- Audio Elements (Using the same sounds, but with themed names) ---
+    // In a real environment, you'd replace these with spooky sounds!
+    const clickSound = new Audio('data:audio/mp3;base64,SUQzBAAAAAABVVJOSAAAAFVSTk8AAAAYAAADTk9DT01TADEuMCBFQ0hPAAAAPwAAAExhdmlmZiBNQiBTb3VuZCBCYW5rIChVcmJhbiBIZWFkIHNoYWtlKQAAAAAAAAAAAAAAMjExMTExMTExMTExMTE0UVJ4AExlYwAAAAAAAAAAAAAAAAAAAAz/wAAAAW8EAAAAAAAAAAAAwz/wQG9Yw0QeAwA+O0AAMd4AAJ0AAAA1XQAAAGwAAAVeAAAA3gAAAjUAAABuAAAJQAAAAHwAAAmAAAAAegAAAqQAAAAA/wAAACgAAAAA/wAAAA=='); // Pumpkin Smash sound
+    const buySound = new Audio('data:audio/mp3;base64,SUQzBAAAAAABVVJOSAAAAFVSTk8AAAAYAAADTk9DT01TADEuMCBFQ0hPAAAAPwAAAExhdmlmZiBNQiBTb3VuZCBCYW5rIChDaGluZSBOZ29uZykgAAAAAAAAAAAAAAMzMzQzQ2ZmZmZmZmZmZmYwAExlYwAAAAAAAAAAAAAAAAAAAAAAM/8AAGnKAAAb9AALz/QAMb8AAP8BAAA0AAAA/wAAAAP8AAAA/wAAAA=='); // Spell Cast sound
+    const prestigeSound = new Audio('data:audio/mp3;base64,SUQzBAAAAAABVVJOSAAAAFVSTk8AAAAYAAADTk9DT01TADEuMCBFQ0hPAAAAPwAAAExhdmlmZiBNQiBTb3VuZCBCYW5rIChEcmFtYXRpYyBMb3cgSGlnaGwgQ2hpbWUpAAAAAAAAAAAAAAMzMzQzQ2ZmZmZmZmZmZmYwAExlYwAAAAAAAAAAAAAAAAAAAAAAM/8AAH/wAACQWzQoH0k2h0k30k0k30k2gAATxUAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAA/wAAAA=='); // Netherworld Portal sound
+
+    // --- Helper Functions (No change) ---
+    function formatNumber(num) {
+        if (num < 1000) return Math.floor(num).toLocaleString();
+
+        const units = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "De"];
+        let i = 0;
+        let value = num;
+
+        while (value >= 1000 && i < units.length - 1) {
+            value /= 1000;
+            i++;
+        }
+        const formatted = (i === 0) ? Math.floor(num).toLocaleString() : value.toFixed(2);
+        return formatted + units[i];
+    }
+    
+    function triggerHapticFeedback() {
+        if (navigator.vibrate) {
+            navigator.vibrate(50);
+        }
+    }
+
+    // --- Core Game Functions (No functional change, only comments/theme adjustments) ---
+
+    function createScoreFeedback(event, amount) {
+        const feedback = document.createElement('div');
+        feedback.classList.add('score-feedback');
+        feedback.textContent = `+${formatNumber(amount)}`;
+        
+        const x = event ? event.clientX : clickButton.getBoundingClientRect().left + clickButton.offsetWidth / 2;
+        const y = event ? event.clientY : clickButton.getBoundingClientRect().top;
+        
+        feedback.style.left = `${x}px`;
+        feedback.style.top = `${y}px`;
+        
+        document.body.appendChild(feedback);
+
+        feedback.addEventListener('animationend', () => {
+            feedback.remove();
+        });
+    }
+
+    function increaseScore(event) {
+        const scoreIncrease = game.clicksPerClick * game.prestigeMultiplier;
+        game.score += scoreIncrease;
+        game.lifetimeScore += scoreIncrease;
+        game.totalClicks++;
+        
+        clickSound.currentTime = 0;
+        clickSound.play().catch(e => console.error("Click sound failed:", e));
+        triggerHapticFeedback();
+        createScoreFeedback(event, scoreIncrease);
+
+        checkAchievements();
+        updateDisplay();
+        saveGame();
+    }
+
+    function buyUpgrade(upgradeIndex) {
+        const upgrade = upgrades[upgradeIndex];
+        const currentCost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.count));
+        
+        if (game.score >= currentCost) {
+            game.score -= currentCost;
+            
+            if (upgrade.type === 'click') {
+                upgrade.effect();
+            }
+            
+            upgrade.count++;
+            
+            buySound.currentTime = 0;
+            buySound.play().catch(e => console.error("Buy sound failed:", e));
+            
+            calculateSPS();
+            checkAchievements();
+            updateDisplay();
+            saveGame();
+        }
+    }
+
+    function calculateSPS() {
+        let totalSPS = 0;
+        upgrades.forEach(up => {
+            if (up.type === 'auto') {
+                totalSPS += up.baseIncome * up.count;
+            }
+        });
+        game.scorePerSecond = totalSPS;
+    }
+
+    function passiveScoreTick() {
+        const tickTime = 50; 
+        const scoreToAdd = (game.scorePerSecond * game.prestigeMultiplier) * (tickTime / 1000);
+        
+        if (scoreToAdd > 0) {
+            game.score += scoreToAdd;
+            game.lifetimeScore += scoreToAdd;
+        }
+
+        checkAchievements();
+        updateDisplay();
+        saveGame(); 
+    }
+    
+    // --- Prestige System (No change) ---
+
+    const PRESTIGE_BASE_SCORE = 1000000;
+    const PRESTIGE_POINT_RATE = 100000; 
+
+    function calculatePrestigeGain() {
+        if (game.score < PRESTIGE_BASE_SCORE) return 0;
+        const scoreOver = game.score - PRESTIGE_BASE_SCORE;
+        return Math.floor(scoreOver / PRESTIGE_POINT_RATE) + 1; 
+    }
+
+    function prestige() {
+        if (game.score < PRESTIGE_BASE_SCORE) return;
+        
+        const pointsGained = calculatePrestigeGain();
+        game.prestigePoints += pointsGained;
+
+        game.prestigeMultiplier = 1 + (0.1 * game.prestigePoints);
+        
+        prestigeSound.play().catch(e => console.error("Prestige sound failed:", e));
+
+        // RESET GAME STATE
+        game.score = 0;
+        game.clicksPerClick = 1;
+        game.scorePerSecond = 0;
+        game.totalClicks = 0;
+
+        // Reset all upgrade counts to 0 
+        upgrades.forEach(up => {
+            up.count = 0;
+        });
+
+        checkAchievements();
+        updateDisplay();
+        saveGame();
+    }
+
+    // --- Dynamic UI & Display Functions (Minimal updates for theme text) ---
+
+    function generateUpgradeUI() {
+        upgradeSection.innerHTML = '<h2>Spells & Minions</h2>';
+        upgrades.forEach((upgrade, index) => {
+            const currentCost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.count));
+            
+            const upgradeDiv = document.createElement('div');
+            upgradeDiv.classList.add('upgrade-item');
+            upgradeDiv.innerHTML = `
+                <div class="upgrade-info">
+                    <span class="upgrade-name">${upgrade.name} (x${upgrade.count})</span>
+                    <span>${upgrade.desc}</span>
+                </div>
+                <span class="cost-display">Cost: <span id="${upgrade.id}-cost-display">${formatNumber(currentCost)}</span></span>
+                <button id="buy-${upgrade.id}" class="buy-button" onclick="buyUpgrade(${index})">Buy</button>
+            `;
+            upgradeSection.appendChild(upgradeDiv);
+        });
+    }
+
+    function generateAchievementUI() {
+        achievementsList.innerHTML = '';
+        
+        // 1. Display standard achievements
+        achievements.forEach(ach => {
+            const achDiv = document.createElement('div');
+            achDiv.id = `ach-${ach.id}`;
+            achDiv.classList.add('achievement-item');
+            if (ach.unlocked) {
+                achDiv.classList.add('achievement-unlocked');
+                achDiv.textContent = `💀 UNLOCKED: ${ach.name} - ${ach.desc}`;
+            } else {
+                achDiv.textContent = `🦇 LOCKED: ${ach.name} (Goal: ${ach.desc})`;
+            }
+            achievementsList.appendChild(achDiv);
+        });
+
+        // 2. Display 67-specific achievements (dynamic)
+        sixtySevenGoals.forEach(goal => {
+            const isUnlocked = game.sixtySevenMilestones.includes(goal);
+            const achDiv = document.createElement('div');
+            achDiv.id = `ach-67-${goal}`;
+            achDiv.classList.add('achievement-item');
+            if (isUnlocked) {
+                achDiv.classList.add('achievement-unlocked');
+                achDiv.textContent = `6️⃣7️⃣ Witches Coven: Reach ${formatNumber(goal)} Lifetime Soul Shards!`;
+            } else {
+                achDiv.textContent = `🦇 LOCKED: Witches Coven (Goal: ${formatNumber(goal)} Lifetime Soul Shards)`;
+            }
+            achievementsList.appendChild(achDiv);
+        });
+    }
+
+    // --- checkAchievements function (No change) ---
+    function checkAchievements() {
+        let updateNeeded = false;
+
+        // 1. Check fixed achievements
+        achievements.forEach(ach => {
+            if (!ach.unlocked && ach.check()) {
+                ach.unlocked = true;
+                updateNeeded = true;
+                console.log(`ACHIEVEMENT UNLOCKED: ${ach.name}`);
+            }
+        });
+        
+        // 2. Check 67-achievements 
+        sixtySevenGoals.forEach(goal => {
+            if (Math.floor(game.lifetimeScore) >= goal && !game.sixtySevenMilestones.includes(goal)) {
+                game.sixtySevenMilestones.push(goal);
+                updateNeeded = true;
+                console.log(`ACHIEVEMENT UNLOCKED: 67er Club at ${goal}!`);
+            }
+        });
+
+        if (updateNeeded) {
+            generateAchievementUI();
+        }
+    }
+
+    function updateDisplay() {
+        // Update Core Stats
+        scoreDisplay.textContent = formatNumber(Math.floor(game.score));
+        cpcDisplay.textContent = formatNumber(game.clicksPerClick * game.prestigeMultiplier);
+        spsDisplay.textContent = formatNumber(game.scorePerSecond * game.prestigeMultiplier);
+        prestigeMultiplierDisplay.textContent = game.prestigeMultiplier.toFixed(2);
+
+        // Update Upgrade Costs and Buttons
+        upgrades.forEach(upgrade => {
+            const currentCost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.count));
+            const costDisplay = document.getElementById(`${upgrade.id}-cost-display`);
+            const buyButton = document.getElementById(`buy-${upgrade.id}`);
+
+            if (costDisplay) costDisplay.textContent = formatNumber(currentCost);
+            if (buyButton) buyButton.disabled = game.score < currentCost;
+            
+            const upgradeNameElement = document.querySelector(`#upgrade-section [onclick="buyUpgrade(${upgrades.indexOf(upgrade)})"]`).closest('.upgrade-item').querySelector('.upgrade-name');
+            if (upgradeNameElement) {
+                upgradeNameElement.textContent = `${upgrade.name} (x${upgrade.count})`;
+            }
+        });
+        
+        // Update Prestige Section
+        const gain = calculatePrestigeGain();
+        prestigeCalcDisplay.textContent = `x${game.prestigeMultiplier.toFixed(2)} (+${gain} point${gain !== 1 ? 's' : ''} on Prestige)`;
+        prestigeButton.disabled = gain === 0;
+        
+    }
+
+    // --- Save/Load Functions (No change) ---
+    function saveGame() {
+        const saveGame = {
+            game: game,
+            upgrades: upgrades.map(up => ({ id: up.id, count: up.count })),
+            achievements: achievements.map(ach => ({ id: ach.id, unlocked: ach.unlocked })),
+            sixtySevenMilestones: game.sixtySevenMilestones
+        };
+        localStorage.setItem('ultimateClickerSave', JSON.stringify(saveGame));
+    }
+
+    function loadGame() {
+        const saved = localStorage.getItem('ultimateClickerSave');
+        if (saved) {
+            const saveGame = JSON.parse(saved);
+
+            Object.assign(game, saveGame.game);
+            
+            game.sixtySevenMilestones = saveGame.sixtySevenMilestones || [];
+            
+            saveGame.upgrades.forEach(savedUpgrade => {
+                const upgrade = upgrades.find(up => up.id === savedUpgrade.id);
+                if (upgrade) {
+                    upgrade.count = savedUpgrade.count;
+                }
+            });
+
+            saveGame.achievements.forEach(savedAch => {
+                const ach = achievements.find(a => a.id === savedAch.id);
+                if (ach) {
+                    ach.unlocked = savedAch.unlocked;
+                }
+            });
+
+            calculateSPS();
+            
+            generateUpgradeUI();
+            generateAchievementUI();
+            updateDisplay();
+
+            console.log("Game Loaded!");
+        } else {
+            generateUpgradeUI();
+            generateAchievementUI();
+            updateDisplay();
+            console.log("New Game Started!");
+        }
+    }
+
+    // --- Initialization ---
+
+    clickButton.addEventListener('click', increaseScore);
+    
+    setInterval(passiveScoreTick, 50);
+
+    window.buyUpgrade = buyUpgrade;
+    window.prestige = prestige;
+
+</script>
+
+</body>
+</html>
